@@ -119,16 +119,15 @@ const Timer: NextPage = () => {
   };
 
   const pauseTimer = () => {
-    setPaused((paused) => {
-      if (paused) {
-        setStartMs(Date.now());
-      }
-      if (!paused) {
-        setElapsedMs((elapsed) => elapsed + (Date.now() - startMs));
-      }
-
-      return !paused;
-    });
+    // 更新関数の中で別の setState を呼ぶと、StrictMode(開発時)では更新関数が 2 回実行されて
+    // 経過時間が二重に加算される。現在の状態から計算してそれぞれ 1 回だけ更新する
+    const now = Date.now();
+    if (paused) {
+      setStartMs(now);
+    } else {
+      setElapsedMs((elapsed) => elapsed + (now - startMs));
+    }
+    setPaused(!paused);
   };
 
   const resetTimer = () => {
