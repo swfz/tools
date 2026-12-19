@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore, ChangeEvent, StrictMode, use
 import { event } from '@/lib/gtag';
 import { PlayIcon, StopIcon, PauseIcon, DuplicateIcon } from '@/components/icon';
 import { createPortal } from 'react-dom';
+import type { TimerCommand, TimerEvent } from '@/lib/timer-worker';
 
 declare global {
   interface DocumentPictureInPictureOptions {
@@ -127,7 +128,7 @@ const DocumentPinpTimer: NextPage = () => {
     setMaxCount(count);
     setStarted(true);
     setCount(count);
-    workerRef.current?.postMessage({ command: 'start', payload: { count, interval: 1000 } });
+    workerRef.current?.postMessage({ command: 'start', payload: { count, interval: 1000 } } satisfies TimerCommand);
 
     event({
       action: 'start',
@@ -140,7 +141,7 @@ const DocumentPinpTimer: NextPage = () => {
   const pauseTimer = () => setPaused((prev) => !prev);
 
   const resetTimer = () => {
-    workerRef.current?.postMessage({ command: 'reset' });
+    workerRef.current?.postMessage({ command: 'reset' } satisfies TimerCommand);
 
     setCount(0);
     setPaused(false);
@@ -163,12 +164,12 @@ const DocumentPinpTimer: NextPage = () => {
 
   useEffect(() => {
     if (!workerRef.current) {
-      workerRef.current = new Worker('/timer-worker.js');
+      workerRef.current = new Worker(new URL('../../src/lib/timer-worker.ts', import.meta.url));
     }
 
     const worker = workerRef.current;
 
-    worker.onmessage = (event) => {
+    worker.onmessage = (event: MessageEvent<TimerEvent>) => {
       const c = event.data.count <= 0 ? 0 : event.data.count;
 
       setCount(c);
@@ -185,7 +186,7 @@ const DocumentPinpTimer: NextPage = () => {
   useEffect(() => {
     if (workerRef.current) {
       const worker = workerRef.current;
-      worker.postMessage({ command: !paused ? 'resume' : 'pause' });
+      worker.postMessage({ command: !paused ? 'resume' : 'pause' } satisfies TimerCommand);
     }
   }, [paused]);
 
