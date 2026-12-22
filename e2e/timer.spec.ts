@@ -76,6 +76,30 @@ test.describe('Timer ページ', () => {
 });
 
 test.describe('Document Picture in Picture', () => {
+  test('Worker でカウントダウンし、一時停止・再開・リセットを処理する', async ({ page }) => {
+    // Worker 内のタイマーは page.clock の影響を受けないため実時間で進める
+    await page.goto('/timer-dpip');
+    // 既存の挙動: マウント時の paused effect が count 0 のまま resume を送り、最初の 1 秒は Worker のタイマーが動いている。
+    // その間の start は無視されるため、初回の done が終わるのを待ってから開始する
+    await page.waitForTimeout(1500);
+    const display = page.locator('#dpinp').getByText(/^\d{2}:\d{2}:\d{2}$/);
+    await page.getByRole('spinbutton').nth(2).fill('3');
+    await page.getByRole('button', { name: 'Start' }).click();
+    await expect(display).toHaveText('00:00:02', { timeout: 3000 });
+
+    await page.getByRole('button', { name: 'Pause' }).click();
+    const pausedAt = await display.textContent();
+    await page.waitForTimeout(1500);
+    await expect(display).toHaveText(pausedAt ?? '');
+
+    await page.getByRole('button', { name: 'Resume' }).click();
+    await expect(display).toHaveText('00:00:00', { timeout: 5000 });
+
+    await page.getByRole('button', { name: 'Reset' }).click();
+    await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+    await expect(display).toHaveText('00:00:00');
+  });
+
   test('非対応環境では両ページの操作を無効化する', async ({ page }) => {
     await page.addInitScript(() => Reflect.deleteProperty(window, 'documentPictureInPicture'));
 
