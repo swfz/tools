@@ -31,7 +31,7 @@ The development server is available at <http://localhost:3000>.
 ```shell
 pnpm lint
 pnpm lint:format
-pnpm exec tsc --noEmit
+pnpm typecheck
 pnpm test:ci
 pnpm test:e2e
 pnpm build

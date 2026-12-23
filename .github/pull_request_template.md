@@ -10,7 +10,7 @@
 
 - [ ] `pnpm lint`
 - [ ] `pnpm lint:format`
-- [ ] `pnpm exec tsc --noEmit`
+- [ ] `pnpm typecheck`
 - [ ] `pnpm test:ci`
 - [ ] `pnpm test:e2e`
 - [ ] `pnpm build`
