@@ -46,3 +46,6 @@ yarn-error.log*
 # playwright
 /test-results/
 /playwright-report/
+
+# next.js (next build / next dev rewrite it differently; run `pnpm typecheck` on a clean clone)
+/next-env.d.ts
