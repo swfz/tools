@@ -195,8 +195,8 @@ importers:
         specifier: ^5.0.0
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@vercel/og':
-        specifier: 1.1.0
-        version: 1.1.0(@types/node@26.6.12)
+        specifier: 1.2.0
+        version: 1.2.0(@types/node@26.6.12)
       dayjs:
         specifier: 1.11.23
         version: 1.11.23
@@ -3366,8 +3366,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@vercel/og@1.1.0':
-    resolution: {integrity: sha512-nFvtk1RYPa1yKWkePoglstCIw1OK1XJ7q2/YTh3DNedFT74yNHq/1M+IwjfxuZc0+UMxV1Ff8Y9ngRH+XFOqkA==}
+  '@vercel/og@1.2.0':
+    resolution: {integrity: sha512-S6EOPDfZcOSmji6f8i734yq8snEarQk1+4whfqBJcZUoDY15+YxhsbD7O9CH2XM0EUvskUq1pcUSxQ7Jr6p3uQ==}
     engines: {node: '>=22'}
 
   '@vitest/expect@2.0.5':
@@ -11946,7 +11946,7 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
 
-  '@vercel/og@1.1.0(@types/node@26.6.12)':
+  '@vercel/og@1.2.0(@types/node@26.6.12)':
     dependencies:
       '@resvg/resvg-wasm': 2.4.1
       satori: 0.65.0
