@@ -195,8 +195,8 @@ importers:
         specifier: ^5.0.0
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@vercel/og':
-        specifier: 1.2.0
-        version: 1.2.0(@types/node@26.6.12)
+        specifier: 1.4.0
+        version: 1.4.0(@types/node@26.6.12)
       dayjs:
         specifier: 1.11.23
         version: 1.11.23
@@ -3366,8 +3366,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@vercel/og@1.2.0':
-    resolution: {integrity: sha512-S6EOPDfZcOSmji6f8i734yq8snEarQk1+4whfqBJcZUoDY15+YxhsbD7O9CH2XM0EUvskUq1pcUSxQ7Jr6p3uQ==}
+  '@vercel/og@1.4.0':
+    resolution: {integrity: sha512-RJKMNZAGDRudu3kXsfT8syBA97ynF2DadrAyZ1or7xoRch0WTguSXuS+2ZNb+q3BGDIKN87kxei+X3B888J4uA==}
     engines: {node: '>=22'}
 
   '@vitest/expect@2.0.5':
@@ -7372,8 +7372,8 @@ packages:
   safer-buffer@2.1.2:
     resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
 
-  satori@0.65.0:
-    resolution: {integrity: sha512-4rq0Pz8SioO1S1fuKIWhuwTbG0R9l1ea6/H9w5JhzojXaoZRwIgp6U24edPr9J6fGMB96mvjZvt3l91VYD2gig==}
+  satori@0.67.0:
+    resolution: {integrity: sha512-Yf+HnHgxbBdqpGPYoNNTfMGRX+ql4yGWHH04JB+aRZXRLdIq1pAzp08RrTiR0jthAvBjWSt+e2S8xfeXo05HAw==}
     engines: {node: '>=16'}
 
   saxes@6.0.0:
@@ -11946,10 +11946,10 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
 
-  '@vercel/og@1.2.0(@types/node@26.6.12)':
+  '@vercel/og@1.4.0(@types/node@26.6.12)':
     dependencies:
       '@resvg/resvg-wasm': 2.4.1
-      satori: 0.65.0
+      satori: 0.67.0
     optionalDependencies:
       sharp: 0.35.6(@types/node@26.6.12)
     transitivePeerDependencies:
@@ -17020,7 +17020,7 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
-  satori@0.65.0:
+  satori@0.67.0:
     dependencies:
       '@shuding/opentype.js': 1.4.0-beta.0
       css-background-parser: 0.1.0
