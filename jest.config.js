@@ -16,7 +16,7 @@ const customJestConfig = {
   testMatch: ['**/__tests__/**/*.spec.[jt]s?(x)', '**/__tests__/**/*.test.[jt]s?(x)', '**/?(*.)+(spec|test).[jt]s?(x)'],
   setupFilesAfterEnv: ['@testing-library/jest-dom'],
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.stories.tsx', '!src/**/__tests__/**'],
-  coverageThreshold: { global: { lines: 80 } },
+  coverageThreshold: { global: { lines: 90 } },
 };
 
 module.exports = createJestConfig(customJestConfig);
