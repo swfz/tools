@@ -54,6 +54,9 @@ test.describe('Timer ページ', () => {
 
   test('開始・一時停止・再開・タイムアップ・リセットを処理する', async ({ page }) => {
     await page.goto('/timer');
+    // next dev は requestAnimationFrame で body を表示してからハイドレーションする。その前に時計を止めると
+    // body が非表示のまま固まるので、ハイドレーション後の effect がタイマーを張るまで待つ
+    await expect.poll(() => page.evaluate(() => window.__timerArmCount)).toBeGreaterThan(0);
     // install() のままだと時計が実時間でも進む。CI が遅いと確認する前に 3 秒を使い切り、
     // 00:00:02 を見逃して 00:00:00 になる。止めてテストから進めた分だけ経過させる
     await page.clock.pauseAt(new Date('2026-01-01T01:00:00Z'));
