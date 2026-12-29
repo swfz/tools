@@ -16,7 +16,34 @@ const installCanvasMock = async (page: Page) => {
         createLinearGradient: () => ({ addColorStop() {} }),
       }),
     });
+
+    // タイマーは 200ms(TIMER_TICK_MS)の setTimeout を描画のたびに張り直して進む。張り直した回数を数え、
+    // 時計を進めたあとにページ側の再描画が済んだかを待てるようにする。
+    // ページ内で実行されるため外側の定数は参照できず、値を直接書く
+    let armed = 0;
+    const originalSetTimeout = window.setTimeout;
+    window.setTimeout = ((handler: TimerHandler, timeout?: number, ...args: unknown[]) => {
+      if (timeout === 200) armed += 1;
+      return originalSetTimeout(handler, timeout, ...args);
+    }) as typeof window.setTimeout;
+    Object.defineProperty(window, '__timerArmCount', { get: () => armed });
   });
+};
+
+const TIMER_TICK_MS = 200;
+
+// 一時停止した時計を ms だけ進める。runFor は React の再描画を待たずに時計を進めるため、
+// 再描画で張り直された次のタイマーが範囲内でも実行されないことがある。1 tick ずつ進めて張り直しを待つ。
+// 進めた範囲でタイマーが張り直される(一時停止中でない)ときだけ使う
+const advanceTimer = async (page: Page, ms: number) => {
+  for (let elapsed = 0; elapsed < ms; elapsed += TIMER_TICK_MS) {
+    const step = Math.min(TIMER_TICK_MS, ms - elapsed);
+    const before = await page.evaluate(() => window.__timerArmCount);
+    await page.clock.runFor(step);
+    if (step === TIMER_TICK_MS) {
+      await expect.poll(() => page.evaluate(() => window.__timerArmCount)).toBeGreaterThan(before);
+    }
+  }
 };
 
 test.describe('Timer ページ', () => {
@@ -27,9 +54,13 @@ test.describe('Timer ページ', () => {
 
   test('開始・一時停止・再開・タイムアップ・リセットを処理する', async ({ page }) => {
     await page.goto('/timer');
+    // install() のままだと時計が実時間でも進む。CI が遅いと確認する前に 3 秒を使い切り、
+    // 00:00:02 を見逃して 00:00:00 になる。止めてテストから進めた分だけ経過させる
+    await page.clock.pauseAt(new Date('2026-01-01T01:00:00Z'));
     await page.locator('select').nth(2).selectOption('3');
     await page.getByRole('button', { name: 'Start' }).click();
-    await page.clock.runFor(1100);
+    await expect.poll(() => page.evaluate(() => window.__timerTextCalls.at(-1))).toBe('00:00:03');
+    await advanceTimer(page, 1100);
     await expect.poll(() => page.evaluate(() => window.__timerTextCalls.at(-1))).toBe('00:00:02');
 
     await page.getByRole('button', { name: 'Pause' }).click();
@@ -38,7 +69,10 @@ test.describe('Timer ページ', () => {
 
     await page.getByRole('button', { name: 'Replay' }).click();
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
-    await page.clock.runFor(2100);
+    // 一時停止前の 1.1 秒と合わせて 1.9 秒。一時停止中の時間や経過時間の二重加算があると先に進む
+    await advanceTimer(page, 800);
+    await expect.poll(() => page.evaluate(() => window.__timerTextCalls.at(-1))).toBe('00:00:02');
+    await advanceTimer(page, 1300);
     await expect.poll(() => page.evaluate(() => window.__timerTextCalls.at(-1))).toBe('00:00:00');
 
     await page.getByRole('button', { name: 'Reset' }).click();
@@ -61,7 +95,7 @@ test.describe('Timer ページ', () => {
   test('通常PiPの対応環境では映像を生成してPiPを開く', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, '__pipRequests', { value: 0, writable: true });
-      HTMLCanvasElement.prototype.captureStream = () => ({}) as MediaStream;
+      HTMLCanvasElement.prototype.captureStream = () => new MediaStream();
       HTMLMediaElement.prototype.play = async () => {};
       HTMLVideoElement.prototype.requestPictureInPicture = async function () {
         window.__pipRequests += 1;
