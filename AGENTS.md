@@ -46,6 +46,11 @@ Vercel hosts production. Inspect deployment and runtime logs in the Vercel proje
 
 Application logs are written through `src/lib/logger.ts` as one-line JSON (`{"level","msg","ts",...fields}`), so runtime logs can be filtered by `level` (`debug` / `info` / `warn` / `error`). Do not call `console.*` directly outside the logger.
 
+Production is monitored externally by `.github/workflows/healthcheck.yml`. It requests `https://tools.swfz.io/api/health` (`pages/api/health.ts`) every 15 minutes and posts to the same Slack channel as CI only when the response is not 200.
+
+- Check the endpoint by hand: `curl -s -o /dev/null -w '%{http_code}' https://tools.swfz.io/api/health` (expects `200`)
+- Send a test notification: run the `healthcheck` workflow from the Actions tab (`workflow_dispatch`) with `url` set to a path that does not exist, such as `https://tools.swfz.io/api/health-not-found`. The run fails and Slack is notified.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

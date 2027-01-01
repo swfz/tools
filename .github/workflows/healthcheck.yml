@@ -1,0 +1,49 @@
+name: healthcheck
+
+on:
+  schedule:
+    # 毎時 0 分は GitHub Actions が混んで遅延・欠落しやすいのでずらす
+    - cron: '7-59/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 確認する URL。存在しないパスを渡すと Slack 通知を試せる
+        required: false
+        default: https://tools.swfz.io/api/health
+
+permissions: {}
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: check
+        env:
+          # schedule では inputs が空になる
+          URL: ${{ inputs.url || 'https://tools.swfz.io/api/health' }}
+        run: |
+          # -f は 4xx / 5xx しか失敗にしないので、リダイレクトなども落とせるようコードを見る
+          code=$(curl -fsS --retry 2 --max-time 30 -o /dev/null -w '%{http_code}' --url "$URL")
+          echo "$URL -> $code"
+          test "$code" = 200
+
+  slack-notify:
+    if: failure()
+    needs: [healthcheck]
+    name: post slack
+    runs-on: ubuntu-latest
+    # slack-workflow-status / failed-log-to-slack-action が run・job・ログ・annotation を読む
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+    steps:
+      - uses: Gamesight/slack-workflow-status@2e709ce51fd47f02b7221db8547e6e6f49f81f1d # v2.0.0
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+      - uses: swfz/failed-log-to-slack-action@06a3e089a86ca7114c7f8dba450dded18bb1936a # v1.2.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
