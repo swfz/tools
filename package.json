@@ -75,7 +75,7 @@
     "storybook": "11.1.0",
     "tailwindcss": "4.3.5",
     "ts-jest": "29.4.15",
-    "typescript": "6.0.3"
+    "typescript": "7.1.2"
   },
   "packageManager": "pnpm@12.31.0",
   "lint-staged": {
